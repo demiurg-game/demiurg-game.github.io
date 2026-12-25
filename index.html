@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Демиург: стратегия на настоящей карте мира</title>
+<meta name="description" content="Бесплатная игра для Windows и Android. Будь богом, который двигает границы и насылает ураганы, или правь одной страной с 1812 года до колоний на Марсе.">
+<meta name="theme-color" content="#03050d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Демиург: стратегия на настоящей карте мира">
+<meta property="og:description" content="Бесплатная игра для Windows и Android. Вся Земля в твоих руках.">
+<meta property="og:url" content="https://demiurg-game.github.io/">
+<meta property="og:image" content="https://demiurg-game.github.io/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://demiurg-game.github.io/">
+<link rel="icon" href="img/icon.png">
+<link rel="preload" href="fonts/inter-black.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(fonts/inter-regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Inter;font-weight:600;src:url(fonts/inter-semibold.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Inter;font-weight:900;src:url(fonts/inter-black.woff2) format("woff2");font-display:swap}
+:root{--space:#03050d;--sea:#0c1a2c;--gold:#efc561;--ink:#1f180c;--paper:#f3ecdc;--edge:clamp(34px,9vw,150px);--gap:clamp(56px,8vw,120px)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--space);color:var(--paper);font:400 clamp(17px,1.05vw + 13px,20px)/1.55 Inter,system-ui,sans-serif;overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
+h1,h2,h3,p,ol,ul,figure{margin:0}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.land :focus-visible{outline-color:var(--ink)}
+.wrap{width:min(1240px,100% - 2*clamp(20px,4vw,48px));margin-inline:auto;position:relative}
+h2{font-weight:900;font-size:clamp(34px,5.4vw,76px);line-height:1.02;letter-spacing:-.025em;text-wrap:balance}
+h3{font-weight:900;font-size:clamp(21px,1.9vw,27px);line-height:1.15;letter-spacing:-.01em}
+.lead{max-width:58ch;margin-top:1.1em}
+
+section{position:relative;padding-block:var(--gap) calc(var(--gap) + var(--edge))}
+section:last-of-type{padding-bottom:var(--gap)}
+.edge{position:absolute;left:0;bottom:calc(100% - 4px);width:100%;height:var(--edge);display:block}
+.land{color:var(--ink)}
+.land::before{content:"";position:absolute;inset:0;background:url(img/relief.webp) center/1200px;mix-blend-mode:multiply;opacity:.3;-webkit-mask:linear-gradient(transparent,#000 160px);mask:linear-gradient(transparent,#000 160px)}
+.shot{border-radius:10px;box-shadow:0 0 0 2px #1b1409,0 24px 60px -20px rgba(20,12,0,.6)}
+figcaption{font-size:.85em;line-height:1.45;margin-top:.9em;max-width:62ch;opacity:.86}
+
+.btn{display:inline-flex;flex-direction:column;justify-content:center;min-height:68px;padding:12px 26px;border-radius:10px;background:var(--gold);color:var(--ink);text-decoration:none;font-weight:900;font-size:1.06em;line-height:1.25}
+.btn small{font-weight:600;font-size:.76em}
+.btn:hover{background:#ffdb84}
+.btn:active{transform:translateY(1px)}
+.btn.quiet{background:#1c2a40;color:var(--paper);box-shadow:inset 0 0 0 2px #41557a}
+.btn.quiet:hover{background:#27395a}
+.land .btn{background:var(--ink);color:#ffe3a0}
+.land .btn:hover{background:#3a2e18}
+
+/* космос */
+.hero{min-height:min(100svh,900px);display:grid;align-items:center;padding-top:88px;overflow:clip;overflow-clip-margin:0}
+.hero picture,.hero .earth{position:absolute;right:max(-60px,calc(50% - 800px));top:50%;transform:translateY(-54%);width:min(1096px,82vw);max-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 88%,transparent),linear-gradient(#000 82%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 22%,#000 88%,transparent),linear-gradient(#000 82%,transparent);mask-composite:intersect}
+nav{position:absolute;z-index:2;top:22px;right:clamp(20px,4vw,48px);display:flex;gap:clamp(16px,2.4vw,34px);font-weight:600;font-size:.86em}
+nav a{text-decoration:none;padding:8px 0} nav a:hover{text-decoration:underline}
+.hero h1{width:min(560px,100%);margin-left:-8px}
+.hero h1 img{width:100%}
+.hero p{max-width:29ch;margin-top:1.2em;font-size:1.24em;line-height:1.42;text-shadow:0 0 18px var(--space),0 0 6px var(--space)}
+.get{display:flex;flex-wrap:wrap;gap:14px;margin-top:1.9em}
+
+/* режимы */
+.modes{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,80px);align-items:start}
+.modes dl{margin:0;display:grid;gap:1.35em}
+dt{font-weight:900;font-size:1.3em;line-height:1.2} dd{margin:.25em 0 0;max-width:46ch}
+.wide{margin-top:clamp(36px,5vw,72px)} .wide img{width:100%}
+
+/* стихии */
+.calm{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.4vw,20px);margin-top:clamp(28px,4vw,56px);padding:0;list-style:none}
+.calm img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px}
+.calm b{display:block;margin-top:.6em;font-weight:900;line-height:1.2}
+.calm span{display:block;font-size:.84em;line-height:1.4;margin-top:.25em;color:#b9c6d8}
+
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}
+.pair .lead + .lead{margin-top:.9em}
+.years{display:flex;flex-wrap:wrap;gap:.1em .75em;margin-top:.9em;padding:0;list-style:none;font-weight:900;font-size:clamp(24px,2.6vw,36px);letter-spacing:-.02em;line-height:1.25;font-variant-numeric:tabular-nums}
+
+/* Марс */
+.mars{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(20px,4vw,60px);align-items:center}
+.planet{position:relative;max-width:900px;--x:50%;touch-action:pan-y}
+.planet img{width:100%;user-select:none;-webkit-user-drag:none;-webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(transparent,#000 5%,#000 97%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(transparent,#000 5%,#000 97%,transparent);mask-composite:intersect}
+.planet .alive{position:absolute;inset:0;clip-path:inset(0 0 0 var(--x))}
+.planet::after{content:"";position:absolute;top:6%;bottom:6%;left:var(--x);width:3px;margin-left:-1.5px;background:var(--gold);pointer-events:none}
+.planet .grip{position:absolute;top:50%;left:var(--x);width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:var(--gold);z-index:1;pointer-events:none;display:grid;place-items:center}
+.planet input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;z-index:2;touch-action:pan-y}
+.planet input:focus-visible ~ .grip{outline:3px solid #fff;outline-offset:3px}
+
+/* скачать */
+.files{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,6vw,96px);margin-top:clamp(32px,4.5vw,64px)}
+.files .btn{margin-top:1.1em}
+.files p{margin-top:.7em;max-width:44ch}
+.files ol{margin-top:1.3em;padding-left:1.35em;display:grid;gap:.55em;max-width:46ch}
+.files li::marker{font-weight:900}
+
+/* вопросы */
+.faq{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,5vw,80px)}
+details{border-bottom:1px solid #2b3f5c} details:first-child{border-top:1px solid #2b3f5c}
+summary{cursor:pointer;font-weight:600;font-size:1.06em;padding:1em 2em 1em 0;position:relative;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:6px;top:50%;width:11px;height:11px;margin-top:-9px;border:solid var(--gold);border-width:0 3px 3px 0;transform:rotate(45deg)}
+details[open] summary::after{transform:rotate(225deg);margin-top:-2px}
+details p{padding-bottom:1.2em;max-width:62ch;color:#cbd5e3} details p + p{margin-top:-.4em}
+footer{background:var(--sea);padding-bottom:48px;font-size:.84em;color:#a9b7ca}
+footer .wrap{border-top:1px solid #2b3f5c;padding-top:28px;display:flex;flex-wrap:wrap;gap:10px 40px;justify-content:space-between}
+footer p{max-width:64ch}
+
+@media (max-width:860px){
+ .hero{min-height:0;padding-top:min(88vw,430px);padding-bottom:calc(48px + var(--edge))}
+ .hero .earth{top:24px;right:50%;transform:translateX(50%);width:min(132vw,640px)}
+ .hero h1{width:min(420px,100%)}
+ .hero p{max-width:34ch;margin-top:.9em;font-size:1.12em}
+ .get{flex-direction:column} .get .btn{width:100%}
+ nav{left:20px;justify-content:space-between}
+ .modes,.pair,.mars,.files,.faq{grid-template-columns:minmax(0,1fr)}
+ .calm{grid-template-columns:1fr 1fr;row-gap:22px}
+ .files .btn{width:100%}
+ .wide{margin-inline:calc(-1*clamp(20px,4vw,48px))} .wide .scroll{overflow-x:auto;padding:2px clamp(20px,4vw,48px) 26px} .wide .scroll img{width:820px;max-width:none}
+ .wide figcaption{margin-top:0;padding-inline:clamp(20px,4vw,48px)}
+ .is-android .get [data-file=android],.is-android .files>div:last-child{order:-1}
+ .is-android .get [data-file=android]{background:var(--gold);color:var(--ink);box-shadow:none}
+ .is-android .get [data-file=windows]{background:#1c2a40;color:var(--paper);box-shadow:inset 0 0 0 2px #41557a}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="hero" style="position:relative">
+ <img class="earth" src="img/earth.webp" width="1096" height="850" alt="Земля из космоса в игре: облака, спутники и орбитальные станции" fetchpriority="high">
+ <nav aria-label="Разделы"><a href="#play">Об игре</a><a href="#download">Скачать</a><a href="#faq">Вопросы</a><a href="https://t.me/demiurg20">Telegram</a></nav>
+ <div class="wrap">
+  <h1><img src="img/logo.webp" width="1200" height="401" alt="Демиург"></h1>
+  <p>Стратегия на настоящей карте мира. Будь богом, который двигает границы и насылает ураганы, или правь одной страной.</p>
+  <div class="get">
+   <a class="btn" data-file="windows" href="https://t.me/demiurg20">Скачать для Windows<small>98 МБ, бесплатно</small></a>
+   <a class="btn quiet" data-file="android" href="https://t.me/demiurg20">Скачать для Android<small>105 МБ, бесплатно</small></a>
+  </div>
+ </div>
+</header>
+
+<main>
+<section class="land" id="play" style="background:#dcc181">
+ <svg class="edge" viewBox="0 0 1600 290" preserveAspectRatio="none" aria-hidden="true"><path d="M0 239 8 239 18 230 17 223 22 214 45 212 50 216 59 217 59 208 65 216 77 211 79 201 87 206 91 200 106 194 102 184 105 176 122 174 125 165 150 153 162 153 165 147 181 136 203 134 207 127 222 115 245 115 250 113 257 100 272 118 281 108 290 109 292 123 297 125 361 131 365 160 373 166 378 178 396 176 404 185 420 186 428 191 446 180 452 188 459 183 474 193 483 190 488 196 494 191 509 194 519 206 529 208 542 199 542 193 553 189 557 193 569 185 582 162 584 142 570 133 566 119 568 113 559 99 566 81 566 72 573 60 583 59 584 50 590 38 610 30 620 6 624 4 628 10 646 22 667 27 678 39 711 42 750 62 756 68 766 66 796 76 802 82 799 87 799 100 803 110 802 126 808 133 805 139 806 146 818 152 823 161 840 170 855 171 859 180 868 181 877 186 887 182 906 186 922 173 950 166 961 167 973 160 1010 168 1013 174 1022 177 1046 175 1064 187 1068 198 1075 204 1117 212 1115 235 1120 236 1119 241 1124 245 1131 247 1148 266 1189 266 1201 274 1213 273 1238 283 1249 277 1261 285 1268 286 1303 268 1310 270 1321 266 1341 265 1366 255 1383 259 1399 251 1406 234 1429 215 1444 211 1469 195 1479 199 1494 199 1508 208 1519 223 1528 230 1547 232 1566 222 1575 221 1594 230 1600 239V290H0Z" fill="#dcc181"/><path d="M0 239 8 239 18 230 17 223 22 214 45 212 50 216 59 217 59 208 65 216 77 211 79 201 87 206 91 200 106 194 102 184 105 176 122 174 125 165 150 153 162 153 165 147 181 136 203 134 207 127 222 115 245 115 250 113 257 100 272 118 281 108 290 109 292 123 297 125 361 131 365 160 373 166 378 178 396 176 404 185 420 186 428 191 446 180 452 188 459 183 474 193 483 190 488 196 494 191 509 194 519 206 529 208 542 199 542 193 553 189 557 193 569 185 582 162 584 142 570 133 566 119 568 113 559 99 566 81 566 72 573 60 583 59 584 50 590 38 610 30 620 6 624 4 628 10 646 22 667 27 678 39 711 42 750 62 756 68 766 66 796 76 802 82 799 87 799 100 803 110 802 126 808 133 805 139 806 146 818 152 823 161 840 170 855 171 859 180 868 181 877 186 887 182 906 186 922 173 950 166 961 167 973 160 1010 168 1013 174 1022 177 1046 175 1064 187 1068 198 1075 204 1117 212 1115 235 1120 236 1119 241 1124 245 1131 247 1148 266 1189 266 1201 274 1213 273 1238 283 1249 277 1261 285 1268 286 1303 268 1310 270 1321 266 1341 265 1366 255 1383 259 1399 251 1406 234 1429 215 1444 211 1469 195 1479 199 1494 199 1508 208 1519 223 1528 230 1547 232 1566 222 1575 221 1594 230 1600 239" fill="none" stroke="#1b1409" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+ <div class="wrap">
+  <div class="modes">
+   <h2>Сначала реши, кто ты</h2>
+   <dl>
+    <div><dt>Бог</dt><dd>Рисуй границы, создавай страны, мири врагов или стравливай друзей. Мир ответит сам.</dd></div>
+    <div><dt>Правитель</dt><dd>Возьми одну страну: налоги, законы, выборы, армия. Плохого правителя могут и свергнуть.</dd></div>
+    <div><dt>Испытания</dt><dd>Десять трудных заданий за настоящие страны. За каждое можно получить три звезды.</dd></div>
+    <div><dt>Онлайн</dt><dd>У каждого игрока своя страна. Играть можно по локальной сети или через Radmin VPN.</dd></div>
+   </dl>
+  </div>
+  <figure class="wide"><div class="scroll"><img class="shot" src="img/world.webp" width="1600" height="900" loading="lazy" alt="Карта мира в режиме бога: страны, города, панель разделов и хроника событий"></div>
+  <figcaption>Режим бога, 2026 год. На карте 240 стран, около 4500 областей и больше 7000 городов.</figcaption></figure>
+ </div>
+</section>
+
+<section style="background:#0c1a2c">
+ <svg class="edge" viewBox="0 0 1600 262" preserveAspectRatio="none" aria-hidden="true"><path d="M0 118 62 151 97 158 101 170 97 181 89 188 67 195 62 200 60 208 58 245 70 257 78 258 134 247 161 232 185 226 228 223 258 236 270 237 299 230 315 237 414 250 467 241 494 222 574 237 630 227 663 235 709 235 740 250 752 250 773 240 792 238 808 230 821 217 839 214 850 208 855 195 871 180 885 152 915 124 928 98 937 92 978 72 1058 51 1083 39 1095 38 1128 16 1159 9 1165 4 1186 14 1228 17 1233 21 1233 29 1239 35 1255 40 1268 53 1319 47 1334 40 1341 42 1361 68 1378 61 1396 49 1410 45 1418 55 1435 97 1445 103 1503 122 1562 125 1600 118V262H0Z" fill="#0c1a2c"/><path d="M0 118 62 151 97 158 101 170 97 181 89 188 67 195 62 200 60 208 58 245 70 257 78 258 134 247 161 232 185 226 228 223 258 236 270 237 299 230 315 237 414 250 467 241 494 222 574 237 630 227 663 235 709 235 740 250 752 250 773 240 792 238 808 230 821 217 839 214 850 208 855 195 871 180 885 152 915 124 928 98 937 92 978 72 1058 51 1083 39 1095 38 1128 16 1159 9 1165 4 1186 14 1228 17 1233 21 1233 29 1239 35 1255 40 1268 53 1319 47 1334 40 1341 42 1361 68 1378 61 1396 49 1410 45 1418 55 1435 97 1445 103 1503 122 1562 125 1600 118" fill="none" stroke="#1b1409" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+ <div class="wrap">
+  <h2>Восемь способов испортить миру день</h2>
+  <p class="lead">Место, силу и время выбираешь ты. Города пустеют, экономика падает, а кратеры и пепел остаются на карте.</p>
+  <ul class="calm">
+   <li><img src="img/tornado.webp" width="540" height="960" loading="lazy" alt="Торнадо и молния над Нью-Йорком"><b>Торнадо</b><span>Идёт по карте и оставляет за собой след</span></li>
+   <li><img src="img/quake.webp" width="540" height="960" loading="lazy" alt="Землетрясение: огненный разлом и волны от него"><b>Землетрясение</b><span>Земля расходится разломом</span></li>
+   <li><img src="img/tsunami.webp" width="540" height="960" loading="lazy" alt="Мегацунами идёт к побережью"><b>Мегацунами</b><span>Волна накрывает всё побережье</span></li>
+   <li><img src="img/volcano.webp" width="540" height="960" loading="lazy" alt="Супервулкан и облако пепла"><b>Супервулкан</b><span>Пепел закрывает полстраны</span></li>
+   <li><img src="img/meteor.webp" width="540" height="960" loading="lazy" alt="Взрыв метеорита над Северной Америкой"><b>Метеорит</b><span>После удара остаётся кратер</span></li>
+   <li><img src="img/blackhole.webp" width="540" height="960" loading="lazy" alt="Чёрная дыра над картой"><b>Чёрная дыра</b><span>Да, прямо над городом</span></li>
+   <li><img src="img/ufo.webp" width="720" height="1280" loading="lazy" alt="Летающие тарелки над США"><b>НЛО</b><span>Похищают людей, пока их не собьют</span></li>
+   <li><img src="img/portals.webp" width="720" height="1280" loading="lazy" alt="Глобус с порталами, из которых выходит орда"><b>Порталы</b><span>Орда занимает область за областью</span></li>
+  </ul>
+ </div>
+</section>
+
+<section class="land" style="background:#9fcb9a">
+ <svg class="edge" viewBox="0 0 1600 255" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 8 88 23 90 31 96 40 111 70 92 86 95 87 102 96 117 105 119 120 111 120 94 126 87 150 84 172 88 186 80 203 89 213 111 216 158 199 200 209 211 220 218 244 219 256 216 263 211 264 202 259 172 264 161 272 154 283 153 277 164 276 173 280 181 291 187 301 189 328 185 365 196 381 189 399 193 423 189 450 200 469 200 506 191 538 173 551 174 567 192 568 204 573 208 579 211 592 207 621 216 646 233 648 241 661 239 665 242 667 250 672 251 684 239 680 224 692 221 720 224 733 218 757 184 763 187 766 184 768 172 809 183 818 193 831 190 849 176 858 197 880 210 884 218 896 218 906 224 926 225 941 218 971 194 998 181 1011 169 1045 168 1070 188 1076 185 1088 152 1095 147 1111 153 1118 161 1127 160 1151 146 1160 147 1215 127 1231 123 1236 119 1238 112 1229 93 1221 88 1214 88 1218 74 1211 69 1212 50 1205 28 1214 20 1234 13 1260 13 1277 9 1315 14 1335 21 1345 10 1363 14 1412 4 1423 8 1444 31 1453 34 1472 23 1527 5 1538 4 1539 14 1551 15 1600 60V255H0Z" fill="#9fcb9a"/><path d="M0 60 8 88 23 90 31 96 40 111 70 92 86 95 87 102 96 117 105 119 120 111 120 94 126 87 150 84 172 88 186 80 203 89 213 111 216 158 199 200 209 211 220 218 244 219 256 216 263 211 264 202 259 172 264 161 272 154 283 153 277 164 276 173 280 181 291 187 301 189 328 185 365 196 381 189 399 193 423 189 450 200 469 200 506 191 538 173 551 174 567 192 568 204 573 208 579 211 592 207 621 216 646 233 648 241 661 239 665 242 667 250 672 251 684 239 680 224 692 221 720 224 733 218 757 184 763 187 766 184 768 172 809 183 818 193 831 190 849 176 858 197 880 210 884 218 896 218 906 224 926 225 941 218 971 194 998 181 1011 169 1045 168 1070 188 1076 185 1088 152 1095 147 1111 153 1118 161 1127 160 1151 146 1160 147 1215 127 1231 123 1236 119 1238 112 1229 93 1221 88 1214 88 1218 74 1211 69 1212 50 1205 28 1214 20 1234 13 1260 13 1277 9 1315 14 1335 21 1345 10 1363 14 1412 4 1423 8 1444 31 1453 34 1472 23 1527 5 1538 4 1539 14 1551 15 1600 60" fill="none" stroke="#1b1409" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+ <div class="wrap pair">
+  <div>
+   <h2>История пойдёт иначе</h2>
+   <p class="lead">Страны сами ссорятся, заключают союзы, воюют и распадаются. Можно вмешаться, а можно просто запустить время и смотреть.</p>
+   <p class="lead">Начать партию можно в любом из семи годов:</p>
+   <ul class="years"><li>1812</li><li>1914</li><li>1936</li><li>1939</li><li>1962</li><li>1991</li><li>2026</li></ul>
+  </div>
+  <figure><img class="shot" src="img/war1916.webp" width="1080" height="940" loading="lazy" alt="Европа в марте 1916 года: линия фронта проходит через Германию">
+  <figcaption>Партия с 1914 года, март 1916-го. Игрок ни во что не вмешивался, а Берлин уже занят.</figcaption></figure>
+ </div>
+</section>
+
+<section class="land" style="background:#a3aedb">
+ <svg class="edge" viewBox="0 0 1600 286" preserveAspectRatio="none" aria-hidden="true"><path d="M0 211 16 199 53 183 40 158 40 145 32 131 17 126 12 121 20 108 19 100 27 102 45 97 61 102 64 100 62 86 65 81 69 81 81 94 99 85 110 84 119 90 124 111 128 118 150 135 172 137 181 144 187 159 191 162 197 161 199 144 212 136 286 125 305 130 328 110 336 107 371 131 381 125 396 109 408 109 428 125 430 131 428 139 431 144 443 134 452 105 466 100 486 102 490 98 490 78 494 75 517 66 529 67 571 81 578 89 571 98 579 117 575 137 554 148 553 162 541 181 547 186 540 188 542 197 549 204 560 201 571 211 579 215 586 207 603 199 616 215 625 219 651 218 690 242 705 247 731 273 757 282 773 282 785 274 798 210 817 198 822 179 834 175 831 165 838 163 847 168 852 168 851 163 826 135 798 128 774 104 756 94 753 87 758 78 766 75 784 76 790 71 827 64 847 66 864 56 873 68 882 73 897 74 928 64 923 69 931 73 943 89 949 90 947 79 954 75 964 77 973 85 978 81 981 65 995 56 1026 46 1032 41 1037 16 1036 7 1044 4 1058 10 1062 31 1080 43 1081 52 1069 76 1045 96 1048 105 1073 116 1079 116 1086 108 1107 106 1106 115 1119 121 1134 135 1171 147 1184 144 1193 134 1198 121 1224 101 1221 94 1217 92 1211 95 1203 85 1214 82 1239 85 1241 95 1248 97 1270 91 1290 94 1308 93 1321 103 1329 105 1338 90 1335 89 1347 81 1391 80 1399 76 1407 62 1413 62 1427 83 1438 83 1434 98 1441 111 1470 134 1481 147 1490 150 1505 145 1526 151 1539 140 1545 141 1591 193 1600 211V286H0Z" fill="#a3aedb"/><path d="M0 211 16 199 53 183 40 158 40 145 32 131 17 126 12 121 20 108 19 100 27 102 45 97 61 102 64 100 62 86 65 81 69 81 81 94 99 85 110 84 119 90 124 111 128 118 150 135 172 137 181 144 187 159 191 162 197 161 199 144 212 136 286 125 305 130 328 110 336 107 371 131 381 125 396 109 408 109 428 125 430 131 428 139 431 144 443 134 452 105 466 100 486 102 490 98 490 78 494 75 517 66 529 67 571 81 578 89 571 98 579 117 575 137 554 148 553 162 541 181 547 186 540 188 542 197 549 204 560 201 571 211 579 215 586 207 603 199 616 215 625 219 651 218 690 242 705 247 731 273 757 282 773 282 785 274 798 210 817 198 822 179 834 175 831 165 838 163 847 168 852 168 851 163 826 135 798 128 774 104 756 94 753 87 758 78 766 75 784 76 790 71 827 64 847 66 864 56 873 68 882 73 897 74 928 64 923 69 931 73 943 89 949 90 947 79 954 75 964 77 973 85 978 81 981 65 995 56 1026 46 1032 41 1037 16 1036 7 1044 4 1058 10 1062 31 1080 43 1081 52 1069 76 1045 96 1048 105 1073 116 1079 116 1086 108 1107 106 1106 115 1119 121 1134 135 1171 147 1184 144 1193 134 1198 121 1224 101 1221 94 1217 92 1211 95 1203 85 1214 82 1239 85 1241 95 1248 97 1270 91 1290 94 1308 93 1321 103 1329 105 1338 90 1335 89 1347 81 1391 80 1399 76 1407 62 1413 62 1427 83 1438 83 1434 98 1441 111 1470 134 1481 147 1490 150 1505 145 1526 151 1539 140 1545 141 1591 193 1600 211" fill="none" stroke="#1b1409" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+ <div class="wrap">
+  <div class="modes">
+   <h2>Без руды нет танков</h2>
+   <div>
+    <p class="lead" style="margin-top:.3em">В мире 16 товаров, от зерна и нефти до электроники. Одни делают из других, и у каждой страны свои склады, шахты и заводы.</p>
+    <p class="lead">Перекроют пролив, и завод встанет. Захватишь область с нефтью, и нефть твоя. Крупные компании торгуются с властью, а продавцы сговариваются в картели.</p>
+   </div>
+  </div>
+  <figure class="wide"><div class="scroll"><img class="shot" src="img/economy.webp" width="1600" height="900" loading="lazy" alt="Экран хозяйства Франции: компании, их требования и торговые пути по Европе"></div>
+  <figcaption>Франция решает, платить ли компании, которая грозит уехать. Зелёные линии на карте показывают торговые пути.</figcaption></figure>
+ </div>
+</section>
+
+<section style="background:#03050d">
+ <svg class="edge" viewBox="0 0 1600 290" preserveAspectRatio="none" aria-hidden="true"><path d="M0 239 8 239 18 230 17 223 22 214 45 212 50 216 59 217 59 208 65 216 77 211 79 201 87 206 91 200 106 194 102 184 105 176 122 174 125 165 150 153 162 153 165 147 181 136 203 134 207 127 222 115 245 115 250 113 257 100 272 118 281 108 290 109 292 123 297 125 361 131 365 160 373 166 378 178 396 176 404 185 420 186 428 191 446 180 452 188 459 183 474 193 483 190 488 196 494 191 509 194 519 206 529 208 542 199 542 193 553 189 557 193 569 185 582 162 584 142 570 133 566 119 568 113 559 99 566 81 566 72 573 60 583 59 584 50 590 38 610 30 620 6 624 4 628 10 646 22 667 27 678 39 711 42 750 62 756 68 766 66 796 76 802 82 799 87 799 100 803 110 802 126 808 133 805 139 806 146 818 152 823 161 840 170 855 171 859 180 868 181 877 186 887 182 906 186 922 173 950 166 961 167 973 160 1010 168 1013 174 1022 177 1046 175 1064 187 1068 198 1075 204 1117 212 1115 235 1120 236 1119 241 1124 245 1131 247 1148 266 1189 266 1201 274 1213 273 1238 283 1249 277 1261 285 1268 286 1303 268 1310 270 1321 266 1341 265 1366 255 1383 259 1399 251 1406 234 1429 215 1444 211 1469 195 1479 199 1494 199 1508 208 1519 223 1528 230 1547 232 1566 222 1575 221 1594 230 1600 239V290H0Z" fill="#03050d"/><path d="M0 239 8 239 18 230 17 223 22 214 45 212 50 216 59 217 59 208 65 216 77 211 79 201 87 206 91 200 106 194 102 184 105 176 122 174 125 165 150 153 162 153 165 147 181 136 203 134 207 127 222 115 245 115 250 113 257 100 272 118 281 108 290 109 292 123 297 125 361 131 365 160 373 166 378 178 396 176 404 185 420 186 428 191 446 180 452 188 459 183 474 193 483 190 488 196 494 191 509 194 519 206 529 208 542 199 542 193 553 189 557 193 569 185 582 162 584 142 570 133 566 119 568 113 559 99 566 81 566 72 573 60 583 59 584 50 590 38 610 30 620 6 624 4 628 10 646 22 667 27 678 39 711 42 750 62 756 68 766 66 796 76 802 82 799 87 799 100 803 110 802 126 808 133 805 139 806 146 818 152 823 161 840 170 855 171 859 180 868 181 877 186 887 182 906 186 922 173 950 166 961 167 973 160 1010 168 1013 174 1022 177 1046 175 1064 187 1068 198 1075 204 1117 212 1115 235 1120 236 1119 241 1124 245 1131 247 1148 266 1189 266 1201 274 1213 273 1238 283 1249 277 1261 285 1268 286 1303 268 1310 270 1321 266 1341 265 1366 255 1383 259 1399 251 1406 234 1429 215 1444 211 1469 195 1479 199 1494 199 1508 208 1519 223 1528 230 1547 232 1566 222 1575 221 1594 230 1600 239" fill="none" stroke="#1b1409" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+ <div class="wrap mars">
+  <div>
+   <h2>Оживи Марс</h2>
+   <p class="lead">Потяни ползунок. В игре на это уйдёт двадцать лет: растают шапки, появятся воздух, моря и зелень.</p>
+   <p class="lead">До этого придётся выиграть космическую гонку: первая ракета, спутник, база на Луне, город на Марсе. А города на других планетах однажды могут потребовать независимости.</p>
+  </div>
+  <div class="planet" id="planet">
+   <img src="img/mars-dead.webp" width="900" height="850" loading="lazy" alt="Марс до оживления: красная пустыня" draggable="false">
+   <img class="alive" src="img/mars-alive.webp" width="900" height="850" loading="lazy" alt="Тот же Марс с морями и зелёными материками" draggable="false">
+   <input type="range" min="0" max="100" value="50" aria-label="Сравнить Марс до и после оживления">
+   <span class="grip"><svg width="26" height="16" viewBox="0 0 26 16" aria-hidden="true"><path d="M8 1 1 8l7 7M18 1l7 7-7 7" fill="none" stroke="#1f180c" stroke-width="3"/></svg></span>
+  </div>
+ </div>
+</section>
+
+<section class="land" id="download" style="background:#efc561">
+ <svg class="edge" viewBox="0 0 1600 262" preserveAspectRatio="none" aria-hidden="true"><path d="M0 118 62 151 97 158 101 170 97 181 89 188 67 195 62 200 60 208 58 245 70 257 78 258 134 247 161 232 185 226 228 223 258 236 270 237 299 230 315 237 414 250 467 241 494 222 574 237 630 227 663 235 709 235 740 250 752 250 773 240 792 238 808 230 821 217 839 214 850 208 855 195 871 180 885 152 915 124 928 98 937 92 978 72 1058 51 1083 39 1095 38 1128 16 1159 9 1165 4 1186 14 1228 17 1233 21 1233 29 1239 35 1255 40 1268 53 1319 47 1334 40 1341 42 1361 68 1378 61 1396 49 1410 45 1418 55 1435 97 1445 103 1503 122 1562 125 1600 118V262H0Z" fill="#efc561"/><path d="M0 118 62 151 97 158 101 170 97 181 89 188 67 195 62 200 60 208 58 245 70 257 78 258 134 247 161 232 185 226 228 223 258 236 270 237 299 230 315 237 414 250 467 241 494 222 574 237 630 227 663 235 709 235 740 250 752 250 773 240 792 238 808 230 821 217 839 214 850 208 855 195 871 180 885 152 915 124 928 98 937 92 978 72 1058 51 1083 39 1095 38 1128 16 1159 9 1165 4 1186 14 1228 17 1233 21 1233 29 1239 35 1255 40 1268 53 1319 47 1334 40 1341 42 1361 68 1378 61 1396 49 1410 45 1418 55 1435 97 1445 103 1503 122 1562 125 1600 118" fill="none" stroke="#1b1409" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+ <div class="wrap">
+  <h2>Скачать «Демиург»</h2>
+  <p class="lead">Игра бесплатная. Интерфейс на русском, английском, испанском, немецком и португальском.</p>
+  <div class="files">
+   <div>
+    <h3>Windows</h3>
+    <p>Версия 2.7 «Живая экономика». Нужна 64-битная Windows 10 или 11 и около 300 МБ на диске.</p>
+    <a class="btn" data-file="windows" href="https://t.me/demiurg20">Скачать для Windows<small>98 МБ, один файл exe</small></a>
+    <ol>
+     <li>Скачай файл и запусти его. Устанавливать ничего не нужно.</li>
+     <li>Windows может показать «Неизвестный издатель». Нажми «Подробнее», потом «Выполнить в любом случае».</li>
+     <li>Чтобы обновиться, запусти новый файл вместо старого. Сохранения останутся.</li>
+    </ol>
+   </div>
+   <div>
+    <h3>Android</h3>
+    <p>Версия 2.5.1. Нужен Android 8.0 или новее и 64-битный телефон. Космоса и живой экономики здесь пока нет.</p>
+    <a class="btn" data-file="android" href="https://t.me/demiurg20">Скачать для Android<small>105 МБ, файл APK</small></a>
+    <ol>
+     <li>Скачай файл и открой его на телефоне.</li>
+     <li>Если телефон спросит, разреши браузеру устанавливать приложения.</li>
+     <li>Обновление ставь поверх старой версии. Не удаляй игру, иначе пропадут сохранения.</li>
+    </ol>
+   </div>
+  </div>
+  <p class="lead" id="via" style="margin-top:2.4em">Сейчас кнопки ведут в <a href="https://t.me/demiurg20">Telegram-канал игры</a>: файлы лежат там.</p>
+ </div>
+</section>
+
+<section id="faq" style="background:#0c1a2c">
+ <svg class="edge" viewBox="0 0 1600 286" preserveAspectRatio="none" aria-hidden="true"><path d="M0 211 16 199 53 183 40 158 40 145 32 131 17 126 12 121 20 108 19 100 27 102 45 97 61 102 64 100 62 86 65 81 69 81 81 94 99 85 110 84 119 90 124 111 128 118 150 135 172 137 181 144 187 159 191 162 197 161 199 144 212 136 286 125 305 130 328 110 336 107 371 131 381 125 396 109 408 109 428 125 430 131 428 139 431 144 443 134 452 105 466 100 486 102 490 98 490 78 494 75 517 66 529 67 571 81 578 89 571 98 579 117 575 137 554 148 553 162 541 181 547 186 540 188 542 197 549 204 560 201 571 211 579 215 586 207 603 199 616 215 625 219 651 218 690 242 705 247 731 273 757 282 773 282 785 274 798 210 817 198 822 179 834 175 831 165 838 163 847 168 852 168 851 163 826 135 798 128 774 104 756 94 753 87 758 78 766 75 784 76 790 71 827 64 847 66 864 56 873 68 882 73 897 74 928 64 923 69 931 73 943 89 949 90 947 79 954 75 964 77 973 85 978 81 981 65 995 56 1026 46 1032 41 1037 16 1036 7 1044 4 1058 10 1062 31 1080 43 1081 52 1069 76 1045 96 1048 105 1073 116 1079 116 1086 108 1107 106 1106 115 1119 121 1134 135 1171 147 1184 144 1193 134 1198 121 1224 101 1221 94 1217 92 1211 95 1203 85 1214 82 1239 85 1241 95 1248 97 1270 91 1290 94 1308 93 1321 103 1329 105 1338 90 1335 89 1347 81 1391 80 1399 76 1407 62 1413 62 1427 83 1438 83 1434 98 1441 111 1470 134 1481 147 1490 150 1505 145 1526 151 1539 140 1545 141 1591 193 1600 211V286H0Z" fill="#0c1a2c"/><path d="M0 211 16 199 53 183 40 158 40 145 32 131 17 126 12 121 20 108 19 100 27 102 45 97 61 102 64 100 62 86 65 81 69 81 81 94 99 85 110 84 119 90 124 111 128 118 150 135 172 137 181 144 187 159 191 162 197 161 199 144 212 136 286 125 305 130 328 110 336 107 371 131 381 125 396 109 408 109 428 125 430 131 428 139 431 144 443 134 452 105 466 100 486 102 490 98 490 78 494 75 517 66 529 67 571 81 578 89 571 98 579 117 575 137 554 148 553 162 541 181 547 186 540 188 542 197 549 204 560 201 571 211 579 215 586 207 603 199 616 215 625 219 651 218 690 242 705 247 731 273 757 282 773 282 785 274 798 210 817 198 822 179 834 175 831 165 838 163 847 168 852 168 851 163 826 135 798 128 774 104 756 94 753 87 758 78 766 75 784 76 790 71 827 64 847 66 864 56 873 68 882 73 897 74 928 64 923 69 931 73 943 89 949 90 947 79 954 75 964 77 973 85 978 81 981 65 995 56 1026 46 1032 41 1037 16 1036 7 1044 4 1058 10 1062 31 1080 43 1081 52 1069 76 1045 96 1048 105 1073 116 1079 116 1086 108 1107 106 1106 115 1119 121 1134 135 1171 147 1184 144 1193 134 1198 121 1224 101 1221 94 1217 92 1211 95 1203 85 1214 82 1239 85 1241 95 1248 97 1270 91 1290 94 1308 93 1321 103 1329 105 1338 90 1335 89 1347 81 1391 80 1399 76 1407 62 1413 62 1427 83 1438 83 1434 98 1441 111 1470 134 1481 147 1490 150 1505 145 1526 151 1539 140 1545 141 1591 193 1600 211" fill="none" stroke="#1b1409" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+ <div class="wrap faq">
+  <h2>Вопросы</h2>
+  <div>
+   <details><summary>Почему Windows ругается на файл?</summary><p>У игры нет платной цифровой подписи, поэтому Windows не знает издателя и предупреждает. Скачивай игру только с этого сайта и из нашего Telegram-канала: чужие копии могли изменить.</p></details>
+   <details><summary>Игра тормозит на телефоне. Что делать?</summary><p>Открой «Настройки», потом «Графика» и выбери «Экономная». Если не помогло, напиши в Telegram модель телефона.</p></details>
+   <details><summary>Есть ли версия для Mac или iPhone?</summary><p>Свежей версии для Mac пока нет, для iPhone игры нет совсем. О новых версиях пишем в Telegram-канале.</p></details>
+   <details><summary>Старые сохранения откроются в новой версии?</summary><p>Да. Новое, например склады, заводы и космические программы, появится в них само.</p></details>
+   <details><summary>Можно делать моды и снимать видео?</summary><p>Да. В игре есть своя система модов, а записывать ролики и стримы можно свободно. Нельзя продавать игру, взламывать её и выкладывать изменённые копии.</p></details>
+   <details><summary>Куда писать об ошибках и с идеями?</summary><p>В комментарии <a href="https://t.me/demiurg20">Telegram-канала</a>. Приложи снимок экрана и напиши модель телефона или версию Windows.</p></details>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer><div class="wrap"><p>© 2026 Автор игры «Демиург». Кадры на сайте сняты в игре.</p><p>Линии между разделами повторяют настоящие границы: России и Монголии, Румынии и Болгарии, Франции и Испании, Польши и Чехии.</p></div></footer>
+
+<script>
+// АДРЕСА ФАЙЛОВ. Впиши сюда ссылки, и все кнопки начнут скачивать игру сразу.
+// Пока строка пустая, кнопка ведёт в Telegram-канал.
+const FILES = {
+  windows: "",
+  android: ""
+};
+for (const a of document.querySelectorAll("[data-file]")) if (FILES[a.dataset.file]) a.href = FILES[a.dataset.file];
+if (FILES.windows && FILES.android) document.getElementById("via").remove();
+if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add("is-android");
+const planet = document.getElementById("planet"), range = planet.querySelector("input");
+const move = () => planet.style.setProperty("--x", range.value + "%");
+range.addEventListener("input", move); move();
+</script>
+</body>
+</html>
