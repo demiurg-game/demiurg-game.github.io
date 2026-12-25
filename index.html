@@ -91,6 +91,7 @@ dt{font-weight:900;font-size:1.3em;line-height:1.2} dd{margin:.25em 0 0;max-widt
 .files .btn{margin-top:1.1em}
 .files p{margin-top:.7em;max-width:44ch}
 .files ol{margin-top:1.3em;padding-left:1.35em;display:grid;gap:.55em;max-width:46ch}
+.files .alone{margin-top:1.3em;font-size:.92em}
 .files li::marker{font-weight:900}
 
 /* вопросы */
@@ -133,7 +134,7 @@ footer p{max-width:64ch}
   <h1><img src="img/logo.webp" width="1200" height="401" alt="Демиург"></h1>
   <p>Стратегия на настоящей карте мира. Будь богом, который двигает границы и насылает ураганы, или правь одной страной.</p>
   <div class="get">
-   <a class="btn" data-file="windows" href="https://t.me/demiurg20">Скачать для Windows<small>98 МБ, бесплатно</small></a>
+   <a class="btn" data-file="windows" href="https://t.me/demiurg20">Скачать для Windows<small>Лаунчер, 2,3 МБ, бесплатно</small></a>
    <a class="btn quiet" data-file="android" href="https://t.me/demiurg20">Скачать для Android<small>105 МБ, бесплатно</small></a>
   </div>
  </div>
@@ -229,13 +230,14 @@ footer p{max-width:64ch}
   <div class="files">
    <div>
     <h3>Windows</h3>
-    <p>Версия 2.7 «Живая экономика». Нужна 64-битная Windows 10 или 11 и около 300 МБ на диске.</p>
-    <a class="btn" data-file="windows" href="https://t.me/demiurg20">Скачать для Windows<small>98 МБ, один файл exe</small></a>
+    <p>Версия 2.7 «Живая экономика». Нужна 64-битная Windows 10 или 11 и около 350 МБ на диске.</p>
+    <a class="btn" data-file="windows" href="https://t.me/demiurg20">Скачать лаунчер<small>2,3 МБ, сам скачает игру</small></a>
     <ol>
-     <li>Скачай файл и запусти его. Устанавливать ничего не нужно.</li>
+     <li>Запусти лаунчер и нажми «Установить». Он скачает ещё около 95 МБ.</li>
      <li>Windows может показать «Неизвестный издатель». Нажми «Подробнее», потом «Выполнить в любом случае».</li>
-     <li>Чтобы обновиться, запусти новый файл вместо старого. Сохранения останутся.</li>
+     <li>Новые версии лаунчер ставит сам. Сохранения остаются.</li>
     </ol>
+    <p class="alone">Не нужен лаунчер? <a data-file="exe" href="https://t.me/demiurg20">Скачай игру одним файлом</a>, 98 МБ. Обновлять её придётся вручную.</p>
    </div>
    <div>
     <h3>Android</h3>
@@ -257,6 +259,7 @@ footer p{max-width:64ch}
  <div class="wrap faq">
   <h2>Вопросы</h2>
   <div>
+   <details><summary>Как обновлять игру?</summary><p>На Windows ничего делать не нужно: лаунчер при запуске проверяет новую версию и ставит её. На Android скачай новый APK с этого сайта и открой его поверх старой игры.</p></details>
    <details><summary>Почему Windows ругается на файл?</summary><p>У игры нет платной цифровой подписи, поэтому Windows не знает издателя и предупреждает. Скачивай игру только с этого сайта и из нашего Telegram-канала: чужие копии могли изменить.</p></details>
    <details><summary>Игра тормозит на телефоне. Что делать?</summary><p>Открой «Настройки», потом «Графика» и выбери «Экономная». Если не помогло, напиши в Telegram модель телефона.</p></details>
    <details><summary>Есть ли версия для Mac или iPhone?</summary><p>Свежей версии для Mac пока нет, для iPhone игры нет совсем. О новых версиях пишем в Telegram-канале.</p></details>
@@ -274,8 +277,9 @@ footer p{max-width:64ch}
 // АДРЕСА ФАЙЛОВ. Впиши сюда ссылки, и все кнопки начнут скачивать игру сразу.
 // Пока строка пустая, кнопка ведёт в Telegram-канал.
 const FILES = {
-  windows: "",
-  android: ""
+  windows: "https://github.com/demiurg-game/demiurg-game.github.io/releases/latest/download/DemiurgLauncher.exe",
+  exe: "https://github.com/demiurg-game/demiurg-game.github.io/releases/latest/download/Demiurg.exe",
+  android: "https://github.com/demiurg-game/demiurg-game.github.io/releases/latest/download/Demiurg.apk"
 };
 for (const a of document.querySelectorAll("[data-file]")) if (FILES[a.dataset.file]) a.href = FILES[a.dataset.file];
 if (FILES.windows && FILES.android) document.getElementById("via").remove();
