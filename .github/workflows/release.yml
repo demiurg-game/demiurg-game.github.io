@@ -1,0 +1,119 @@
+# Собирает выпуск «Демиурга» из черновика: склеивает части, сверяет суммы, готовит файлы для лаунчера и публикует.
+name: release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Версия выпуска, например v2.7"
+        required: true
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Собрать и опубликовать
+        shell: python
+        run: |
+          import glob, hashlib, io, json, os, re, shutil, subprocess, zipfile
+
+          repo, tag = os.environ["REPO"], os.environ["TAG"]
+          if not re.fullmatch(r"v\d+(\.\d+){1,3}", tag):
+              raise SystemExit("Версия должна выглядеть как v2.7")
+
+          def gh(*a):
+              return subprocess.run(["gh", *a], check=True, capture_output=True, text=True).stdout
+
+          def sha(path):
+              h = hashlib.sha256()
+              with open(path, "rb") as f:
+                  for c in iter(lambda: f.read(1 << 20), b""):
+                      h.update(c)
+              return h.hexdigest()
+
+          rels = json.loads(gh("api", f"repos/{repo}/releases?per_page=100"))
+          rel = next(r for r in rels if r["tag_name"] == tag)
+          names = [a["name"] for a in rel["assets"]]
+          os.makedirs("in"); os.makedirs("out")
+          subprocess.run(["gh", "release", "download", tag, "-R", repo, "-D", "in"], check=True)
+
+          # 1. склеить части
+          parts = sorted(n for n in names if re.search(r"\.part\d+$", n))
+          for n in parts:
+              whole = re.sub(r"\.part\d+$", "", n)
+              with open(f"out/{whole}", "ab") as w, open(f"in/{n}", "rb") as r:
+                  shutil.copyfileobj(r, w, 1 << 20)
+          whole = {re.sub(r"\.part\d+$", "", n) for n in parts}
+
+          # 2. сверить с суммами, посчитанными на компьютере автора
+          want = {}
+          if os.path.exists("in/parts.sha256"):
+              for line in open("in/parts.sha256"):
+                  if line.strip():
+                      h, n = line.split()
+                      want[n.lstrip("*")] = h
+          for n in sorted(whole | set(want)):
+              if want.get(n) != sha(f"out/{n}" if n in whole else f"in/{n}"):
+                  raise SystemExit(f"{n}: контрольная сумма не совпала, выпуск остановлен")
+              print(n, "совпал")
+
+          def have(n):
+              return n in names or n in whole
+
+          # 3. чего нет в этом выпуске (например, APK не менялся) — взять из прошлого
+          prev = next((r for r in rels if not r["draft"] and not r["prerelease"] and r["tag_name"] != tag), None)
+          if prev:
+              for a in prev["assets"]:
+                  n = a["name"]
+                  if (n in ("Demiurg.apk", "DemiurgLauncher.exe") or re.fullmatch(r"DemiurgLauncher-v\d+\.exe", n)) and not have(n):
+                      if n.startswith("DemiurgLauncher") and have("DemiurgLauncher.exe"):
+                          continue
+                      subprocess.run(["gh", "release", "download", prev["tag_name"], "-R", repo, "-p", n, "-D", "out"], check=True)
+
+          # 4. архив игры для лаунчера: он лежит внутри Demiurg.exe целиком
+          exe = "out/Demiurg.exe" if os.path.exists("out/Demiurg.exe") else "in/Demiurg.exe"
+          if os.path.exists(exe):
+              z = f"out/Demiurg-{tag}.zip"
+              man = []
+              # архив — ресурс внутри exe: перед ним 4 байта длины, в конце — оглавление zip
+              data, at = open(exe, "rb").read(), -1
+              while True:
+                  at = data.find(b"PK\x03\x04", at + 1)
+                  if at < 0:
+                      raise SystemExit("в Demiurg.exe не нашёлся архив игры")
+                  size = int.from_bytes(data[at - 4:at], "little")
+                  if size > 50_000_000 and data.rfind(b"PK\x05\x06", at, at + size) >= at + size - 70000:
+                      break
+              with zipfile.ZipFile(io.BytesIO(data[at:at + size])) as src, zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as dst:
+                  for i in src.infolist():
+                      body = src.read(i)
+                      dst.writestr(i.filename, body)
+                      man.append(f"{hashlib.sha256(body).hexdigest()}  {i.filename}")
+                  dst.writestr("manifest.sha256", "\n".join(man) + "\n")
+              if not any(m.endswith("  Demiurg.exe") for m in man):
+                  raise SystemExit("в архиве нет игры")
+              open(z + ".sha256", "w").write(f"{sha(z)}  {os.path.basename(z)}\n")
+              print("архив для лаунчера", os.path.getsize(z), "файлов", len(man))
+
+          subprocess.run(["gh", "release", "upload", tag, "-R", repo, "--clobber", *sorted(glob.glob("out/*"))], check=True)
+
+          # 5. убрать части
+          for a in rel["assets"]:
+              if a["name"] in parts or a["name"] in ("parts.sha256", "notes.md"):
+                  gh("api", "-X", "DELETE", f"repos/{repo}/releases/assets/{a['id']}")
+
+          # 6. опубликовать и приложить releases.json — запасной список версий для лаунчера
+          notes = ["--notes-file", "in/notes.md"] if os.path.exists("in/notes.md") else []
+          gh("release", "edit", tag, "-R", repo, "--draft=false", "--latest", *notes)
+          rels = json.loads(gh("api", f"repos/{repo}/releases?per_page=20"))
+          keep = [{k: r[k] for k in ("tag_name", "name", "body", "published_at", "html_url", "draft", "prerelease")}
+                  | {"assets": [{k: a.get(k) for k in ("name", "size", "digest", "browser_download_url")} for a in r["assets"]]}
+                  for r in rels if not r["draft"]]
+          json.dump(keep, open("releases.json", "w", encoding="utf-8"), ensure_ascii=False)
+          subprocess.run(["gh", "release", "upload", tag, "-R", repo, "--clobber", "releases.json"], check=True)
+          print("готово:", f"https://github.com/{repo}/releases/tag/{tag}")
